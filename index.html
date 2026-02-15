@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>نظام محاسبة مكتب ابو اكرم الحربي</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+<style>
+body{font-family:'Cairo',sans-serif;margin:0;background:#f4f6f9;padding:20px;}
+h1,h2{text-align:center;}
+table{width:100%;border-collapse:collapse;margin-bottom:20px;}
+table,th,td{border:1px solid #ccc;}
+th,td{padding:8px;text-align:center;}
+th{background:#27ae60;color:white;}
+input,select{padding:5px;margin:3px;width:100%;}
+button{padding:8px 12px;background:#27ae60;color:white;border:none;border-radius:6px;cursor:pointer;margin:5px;}
+.summary{background:white;padding:15px;border-radius:10px;box-shadow:0 4px 12px rgba(0,0,0,0.1);}
+</style>
+</head>
+<body>
+
+<h1>نظام محاسبة مكتب ابو اكرم الحربي</h1>
+
+<h2>إضافة صنف</h2>
+<div>
+<label>اسم الفلاح:</label>
+<input type="text" id="farmerName" placeholder="اسم الفلاح">
+
+<label>رقم السيارة:</label>
+<input type="text" id="carNumber" placeholder="رقم السيارة">
+
+<label>اختر الصنف:</label>
+<select id="productSelect"></select>
+
+<label>الوزن (كجم):</label>
+<input type="number" id="weight" value="1" min="0.1">
+
+<label>سعر القطعة (دينار):</label>
+<input type="number" id="unitPrice" value="250">
+
+<button onclick="addItem()">اضافة للصنف</button>
+</div>
+
+<h2>الاصناف المدخلة</h2>
+<table id="itemsTable">
+<thead>
+<tr>
+<th>اسم الفلاح</th>
+<th>رقم السيارة</th>
+<th>الصنف</th>
+<th>الوزن</th>
+<th>سعر القطعة</th>
+<th>المبلغ</th>
+<th>عمولة 7%</th>
+<th>إرجاع 2%</th>
+<th>إزالة</th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table>
+
+<h2>المجموعات المالية</h2>
+<div class="summary">
+<p>المجموع الكلي: <span id="totalAmount">0</span> دينار</p>
+<p>ربح المكتب (7% عمولة): <span id="officeProfit">0</span> دينار</p>
+<p>إرجاع للفلاح (2%): <span id="farmerReturn">0</span> دينار</p>
+<label>مصاريف المكتب:</label>
+<input type="number" id="officeExpenses" value="0">
+<label>الخسائر:</label>
+<input type="number" id="losses" value="0">
+<p>الربح الصافي: <span id="netProfit">0</span> دينار</p>
+</div>
+
+<script>
+// جميع الأصناف
+let products = [
+"تفاح","موز","برتقال","ليمون","رمان","عنب","فراولة","مانجو","اناناس","بطيخ","تمر",
+"طماطم","بطاطا","بصل","ثوم","خيار","باذنجان","كوسة","جزر","فلفل اخضر","ملفوف","سبانخ","خس","بروكلي"
+];
+
+let items = [];
+
+// تعبئة قائمة المنتجات
+let select = document.getElementById("productSelect");
+products.forEach(p=>{
+let opt = document.createElement("option");
+opt.value=p;
+opt.innerText=p;
+select.appendChild(opt);
+});
+
+function addItem(){
+let farmer = document.getElementById("farmerName").value;
+let car = document.getElementById("carNumber").value;
+let product = document.getElementById("productSelect").value;
+let weight = parseFloat(document.getElementById("weight").value);
+let price = parseFloat(document.getElementById("unitPrice").value);
+
+let amount = price * weight;
+let commission = amount * 0.07;
+let farmerReturn = amount * 0.02;
+
+let item = {farmer,car,product,weight,price,amount,commission,farmerReturn};
+items.push(item);
+renderTable();
+calculateTotals();
+}
+
+function renderTable(){
+let tbody = document.querySelector("#itemsTable tbody");
+tbody.innerHTML="";
+items.forEach((item,i)=>{
+tbody.innerHTML+=`
+<tr>
+<td>${item.farmer}</td>
+<td>${item.car}</td>
+<td>${item.product}</td>
+<td>${item.weight}</td>
+<td>${item.price}</td>
+<td>${item.amount.toFixed(2)}</td>
+<td>${item.commission.toFixed(2)}</td>
+<td>${item.farmerReturn.toFixed(2)}</td>
+<td><button onclick="removeItem(${i})">X</button></td>
+</tr>`;
+});
+}
+
+function removeItem(index){
+items.splice(index,1);
+renderTable();
+calculateTotals();
+}
+
+function calculateTotals(){
+let total=0, officeProfit=0, farmerReturn=0;
+items.forEach(item=>{
+total+=item.amount;
+officeProfit+=item.commission;
+farmerReturn+=item.farmerReturn;
+});
+document.getElementById("totalAmount").innerText = total.toFixed(2);
+document.getElementById("officeProfit").innerText = officeProfit.toFixed(2);
+document.getElementById("farmerReturn").innerText = farmerReturn.toFixed(2);
+
+let expenses = parseFloat(document.getElementById("officeExpenses").value) || 0;
+let losses = parseFloat(document.getElementById("losses").value) || 0;
+let netProfit = officeProfit - expenses - losses;
+document.getElementById("netProfit").innerText = netProfit.toFixed(2);
+}
+</script>
+
+</body>
+</html>
